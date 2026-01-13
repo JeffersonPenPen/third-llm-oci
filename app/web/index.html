@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Terceira Opinião</title>
+  <style>
+    body { font-family: system-ui; margin: 16px; }
+    textarea { width: 100%; min-height: 120px; }
+    button { width: 100%; padding: 12px; margin-top: 8px; }
+    .meta { font-size: 12px; opacity: 0.85; margin-top: 6px; color: #444; }
+    .error { color: #b00020; font-size: 13px; margin-top: 6px; }
+    .grid { display: grid; gap: 12px; }
+
+    details { border: 1px solid #ddd; border-radius: 10px; padding: 10px; }
+    summary { cursor: pointer; font-weight: 700; }
+
+    .row3 { display: grid; gap: 12px; grid-template-columns: 1fr 1fr 1fr; }
+    @media (max-width: 700px) { .row3 { grid-template-columns: 1fr; } }
+
+    @media (min-width: 900px) {
+      .cols { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    }
+
+    .card { border: 1px solid #ccc; border-radius: 10px; padding: 12px; }
+    .title { font-weight: 800; margin-bottom: 10px; }
+
+    select { width: 100%; padding: 10px; }
+    .spacer { height: 10px; }
+
+    a.link { display: inline-block; margin-top: 10px; font-size: 13px; }
+    a.link { color: #0b5bd3; text-decoration: none; }
+    a.link:hover { text-decoration: underline; }
+
+    .report { white-space: pre-wrap; word-wrap: break-word; line-height: 1.35; }
+    .report strong { font-weight: 800; }
+
+    footer {
+      margin-top: 18px;
+      font-size: 12px;
+      opacity: 0.8;
+      border-top: 1px solid #ddd;
+      padding-top: 12px;
+    }
+
+    /* topo com bandeiras */
+    .topbar { display: flex; align-items: center; justify-content: space-between; }
+    .flags { display: flex; gap: 10px; align-items: center; }
+    .flaglink { font-size: 18px; text-decoration: none; }
+    .flaglink[aria-current="page"] { filter: grayscale(0); }
+    .flaglink:not([aria-current="page"]) { filter: grayscale(0.25); opacity: 0.9; }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <h3 style="margin:0;">TERCEIRA OPINIÃO — Analise as respostas de suas IAs</h3>
+  <div class="flags" title="Idioma / Language">
+    <a class="flaglink" href="index.html" aria-current="page" aria-label="Português (Brasil)">🇧🇷</a>
+    <a class="flaglink" href="indexus.html" aria-label="English (US)">🇺🇸</a>
+  </div>
+</div>
+
+<div class="grid" style="margin-top:12px;">
+  <textarea id="prompt" placeholder="Digite o PROMPT ORIGINAL aqui..."></textarea>
+
+  <details>
+    <summary>Configurações avançadas</summary>
+    <div class="spacer"></div>
+
+    <div class="row3">
+      <div>
+        <div class="meta" style="font-weight:700;">max_tokens (Local)</div>
+        <select id="maxTokens">
+          <option value="384">384</option>
+          <option value="512" selected>512</option>
+          <option value="768">768</option>
+          <option value="1024">1024</option>
+        </select>
+      </div>
+
+      <div>
+        <div class="meta" style="font-weight:700;">temperature</div>
+        <select id="temp">
+          <option value="0.2">0.2</option>
+          <option value="0.4">0.4</option>
+          <option value="0.7" selected>0.7</option>
+          <option value="0.9">0.9</option>
+        </select>
+      </div>
+
+      <div>
+        <div class="meta" style="font-weight:700;">Limite de caracteres (Relatório)</div>
+        <select id="charLimit">
+          <option value="1200">1200</option>
+          <option value="1600" selected>1600</option>
+          <option value="2200">2200</option>
+          <option value="3000">3000</option>
+        </select>
+      </div>
+    </div>
+  </details>
+
+  <button onclick="startAnalysis()">Iniciar Análise</button>
+  <div class="meta" id="meta"></div>
+  <div class="error" id="error"></div>
+</div>
+
+<div class="cols" style="margin-top:12px;" id="cards">
+
+  <!-- RESPOSTA A -->
+  <div>
+    <div class="card">
+      <div class="title">Resposta A</div>
+      <select id="llmA">
+        <option value="">IA utilizada (opcional)</option>
+        <option>ChatGPT</option>
+        <option>Gemini</option>
+        <option>Claude</option>
+        <option>Copilot</option>
+        <option>Perplexity</option>
+        <option>Outro</option>
+      </select>
+      <div class="spacer"></div>
+      <textarea id="outA" placeholder="Cole aqui a resposta A..."></textarea>
+    </div>
+    <a class="link" href="#" onclick="return addExtraIA()">Adicionar outra IA</a>
+  </div>
+
+  <!-- RESPOSTA B -->
+  <div class="card">
+    <div class="title">Resposta B</div>
+    <select id="llmB">
+      <option value="">IA utilizada (opcional)</option>
+      <option>ChatGPT</option>
+      <option>Gemini</option>
+      <option>Claude</option>
+      <option>Copilot</option>
+      <option>Perplexity</option>
+      <option>Outro</option>
+    </select>
+    <div class="spacer"></div>
+    <textarea id="outB" placeholder="Cole aqui a resposta B..."></textarea>
+  </div>
+
+  <!-- RELATÓRIO -->
+  <div class="card">
+    <div class="title">Relatório Final</div>
+
+    <div class="report" id="outLocal">— aguardando análise —</div>
+
+    <button onclick="copyReport()">Copiar relatório</button>
+
+    <div class="meta" id="copyStatus"></div>
+    <div class="meta" id="debugPromptInfo"></div>
+  </div>
+
+</div>
+
+<footer>
+  Aviso: este relatório é gerado por inteligência artificial e pode conter imprecisões.
+  Use como apoio e confirme informações importantes em fontes confiáveis.
+  Não nos responsabilizamos por decisões tomadas exclusivamente com base neste conteúdo.
+</footer>
+
+<script>
+let extraCount = 0;
+
+function addExtraIA() {
+  if (extraCount >= 2) return false;
+  extraCount++;
+  const letter = extraCount === 1 ? "C" : "D";
+
+  const wrapper = document.createElement("div");
+  wrapper.innerHTML = `
+    <div class="card">
+      <div class="title">Resposta ${letter}</div>
+      <select id="llm${letter}">
+        <option value="">IA utilizada (opcional)</option>
+        <option>ChatGPT</option>
+        <option>Gemini</option>
+        <option>Claude</option>
+        <option>Copilot</option>
+        <option>Perplexity</option>
+        <option>Outro</option>
+      </select>
+      <div class="spacer"></div>
+      <textarea id="out${letter}" placeholder="Cole aqui a resposta ${letter}..."></textarea>
+    </div>
+  `;
+
+  const cards = document.getElementById("cards");
+  cards.insertBefore(wrapper, cards.lastElementChild);
+  return false;
+}
+
+function getEntry(letter) {
+  const t = document.getElementById("out" + letter);
+  if (!t || !t.value.trim()) return null;
+  const label = document.getElementById("llm" + letter)?.value || "";
+  return { letter, label, text: t.value.trim() };
+}
+
+function renderBold(text) {
+  return text
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+}
+
+async function startAnalysis() {
+  const prompt = document.getElementById("prompt").value.trim();
+  const err = document.getElementById("error");
+  err.textContent = "";
+  if (!prompt) {
+    err.textContent = "Digite o PROMPT ORIGINAL antes de iniciar.";
+    return;
+  }
+
+  const entries = ["A","B","C","D"].map(getEntry).filter(Boolean);
+  if (entries.length < 2) {
+    err.textContent = "Preencha pelo menos Resposta A e Resposta B.";
+    return;
+  }
+
+  // Seu backend já injeta o prompt de juiz e regras; aqui só manda o composto.
+  const judgePrompt =
+    "PROMPT ORIGINAL:\n" + prompt + "\n\n" +
+    entries.map(e => `RESPOSTA ${e.letter} (${e.label||"não informado"}):\n${e.text}\n`).join("\n");
+
+  const r = await fetch("/api/ask", {
+    method:"POST",
+    headers:{ "Content-Type":"application/json" },
+    body: JSON.stringify({
+      prompt: judgePrompt,
+      max_tokens: Number(maxTokens.value),
+      temperature: Number(temp.value),
+      char_limit: Number(charLimit.value)
+    })
+  });
+
+  const j = await r.json();
+  if (!r.ok) {
+    err.textContent = "Falha na análise.";
+    document.getElementById("outLocal").textContent = JSON.stringify(j, null, 2);
+    return;
+  }
+
+  document.getElementById("outLocal").innerHTML = renderBold(j.text);
+  document.getElementById("meta").textContent = `model: ${j.model} | latency: ${j.latency_s}s`;
+  document.getElementById("debugPromptInfo").textContent =
+    `IAs: ${entries.map(e=>e.letter).join(",")} | max_tokens: ${maxTokens.value} | temp: ${temp.value} | char_limit: ${charLimit.value}`;
+}
+
+function copyReport() {
+  const el = document.getElementById("outLocal");
+  const status = document.getElementById("copyStatus");
+
+  if (!el.innerText.trim() || el.innerText.includes("aguardando")) {
+    status.textContent = "Nada para copiar.";
+    return;
+  }
+
+  navigator.clipboard.writeText(el.innerText)
+    .then(() => {
+      status.textContent = "Relatório copiado.";
+      setTimeout(()=>status.textContent="",2000);
+    })
+    .catch(() => {
+      status.textContent = "Falha ao copiar.";
+    });
+}
+</script>
+
+</body>
+</html>

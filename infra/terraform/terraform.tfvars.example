@@ -1,0 +1,13 @@
+# COPIE para terraform.tfvars (NÃO versionar) e preencha com seus dados reais
+tenancy_ocid      = "ocid1.tenancy.oc1..xxxxx"
+user_ocid         = "ocid1.user.oc1..xxxxx"
+fingerprint       = "aa:bb:cc:dd:ee:ff:..."
+private_key_path  = "~/.oci/oci_api_key.pem"
+region            = "sa-saopaulo-1"
+compartment_ocid  = "ocid1.compartment.oc1..xxxxx"
+ssh_public_key    = "ssh-rsa AAAA... user@host"
+
+# Placeholders do bootstrap (ajuste depois)
+git_repo_url      = "https://github.com/SEU_USUARIO/third-llm-oci.git"
+git_branch        = "main"
+llm_model_id      = "qwen2.5:14b"

@@ -1,0 +1,36 @@
+services:
+  # Optional: run an LLM server locally via Ollama
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ollama"]
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+
+  app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    environment:
+      # Choose ONE:
+      # - LM Studio local: http://host.docker.internal:6565/v1 (Windows/macOS)
+      # - Ollama service:  http://ollama:11434/v1 (enable profile 'ollama')
+      LM_BASE_URL: http://host.docker.internal:6565/v1
+      MODEL_ID: qwen3-8b-hivemind
+      JUDGE_SYSTEM_PROMPT: You are an AI Judge. Be strict, concise and structured.
+    ports:
+      - "8000:8000"
+    depends_on: []
+
+  nginx:
+    image: nginx:stable
+    ports:
+      - "8080:80"
+    volumes:
+      - ../ops/nginx.conf:/etc/nginx/conf.d/ai-judge.conf:ro
+    depends_on:
+      - app
+
+volumes:
+  ollama_data:
